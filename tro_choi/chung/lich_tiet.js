@@ -30,7 +30,11 @@
   }
   // ---- Bạn giúp Pip: xoay vòng, không chọn theo thành tích; bé nhút nhát (tên có dấu *) luôn làm cùng một bạn ----
   const EMO = /\p{Extended_Pictographic}/u;
-  const ky = n => { const m = n.match(EMO); if (m) return m[0]; try { return JSON.parse(localStorage.getItem('songkim_kyhieu') || '{}')[n] || '⭐'; } catch (e) { return '⭐'; } };
+  const KY = ['🐰', '🐻', '🐱', '🐶', '🐼', '🦊', '🐯', '🦁', '🐸', '🐵', '🐷', '🐮', '🐔', '🐧', '🐢', '🐙', '🦋', '🐝', '🐞', '🦄', '🐳', '🐬', '🦒', '🐘', '🦓', '🐹', '🐨', '🦉', '🍓', '🍎', '🌻', '⭐', '🚗', '⚽', '🎈', '🌈', '🍉', '🚀', '🎵', '🧸'];
+  const ky = n => { const m = n.match(EMO); if (m) return m[0]; // giống cách trò chơi gán ký hiệu (chung.js), để bé thấy đúng con vật của mình
+    try { const map = JSON.parse(localStorage.getItem('songkim_kyhieu') || '{}'); if (map[n]) return map[n]; const dung = new Set(Object.values(map));
+      let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) >>> 0; let e = KY[h % KY.length]; for (let i = 0; dung.has(e) && i < KY.length; i++) e = KY[(h + i) % KY.length];
+      map[n] = e; localStorage.setItem('songkim_kyhieu', JSON.stringify(map)); return e; } catch (e) { return KY[n.length % KY.length]; } };
   function giupPip(key) {
     try {
       const raw = localStorage.getItem('trochoi_names'); if (!raw) return null;
@@ -45,5 +49,6 @@
       return out.map(k => `${ky(k.name)} ${k.name.replace(new RegExp(EMO.source, 'gu'), '').replace(/\s+/g, ' ').trim()}`);
     } catch (e) { return null; }
   }
-  window.LichTiet = { hien, giupPip, BUOC: B };
+  function lop() { try { return (localStorage.getItem('trochoi_names') || '').split('\n').map(s => s.replace(/\s*\*+\s*$/, '').trim()).filter(Boolean).map(n => ({ ky: ky(n), ten: n.replace(new RegExp(EMO.source, 'gu'), '').replace(/\s+/g, ' ').trim() })); } catch (e) { return []; } }
+  window.LichTiet = { hien, giupPip, lop, BUOC: B };
 })();
