@@ -966,6 +966,7 @@ try { if (!new URLSearchParams(location.search).get('ve') && cur === 0 && !local
   if (Q.get('ve') === 'thu_thach') { history.replaceState(null, '', location.pathname); const ok = Q.get('ket_qua') === 'xong';
     let fl = null; try { fl = JSON.parse(sessionStorage.getItem(FLOW_K) || 'null'); if (fl && fl.k === STORE_KEY && FLOW[fl.i] && FLOW[fl.i][0] === 'lStart') { fl.i++; flowSet(fl); } else fl = null; } catch (e) { fl = null; }
     setTimeout(() => { if (ok) challengeWon(); else if (fl) { const mo = () => PPCT ? openLesson() : setTimeout(mo, 300); mo(); } else toast('Tiếp tục hành trình nào!'); }, 1700); } // chạy cả tiết: nhận đá xong mở bước Tạm biệt
+  try { const o = JSON.parse(localStorage.getItem('songkim_qua_nha') || '{}'), n = +o[STORE_KEY] || 0; if (n > 0) { delete o[STORE_KEY]; localStorage.setItem('songkim_qua_nha', JSON.stringify(o)); stars += n; hud(); save(); setTimeout(() => toast(`Nhiệm vụ ở nhà: cả lớp góp thêm ${n} viên đá!`), 2600); } } catch (e) {} // đợt B: nối nhà – lớp
   if (Q.get('ve') === 'ket_tiet') { history.replaceState(null, '', location.pathname); flowSet(null); const di = () => PPCT ? walk(cur + 1) : setTimeout(di, 300); setTimeout(di, 1800); } } // tạm biệt xong: cả đoàn đi tới tiết sau
 fetch('ppct_amanda3.json').then(r => r.json()).then(d => { PPCT = d; hud(); }).catch(() => { PPCT_LOI = true; toast('Không tải được dữ liệu các tiết học. Hãy mở đảo bằng file .bat (không mở thẳng file html).'); });
 </script>
