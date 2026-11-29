@@ -18,6 +18,9 @@ button.w { background: #fff; border: 0; border-radius: 18px; padding: 12px; box-
 button.w img { height: 96px; max-width: 100%; object-fit: contain; }
 button.w:active { transform: scale(.97); }
 .cau { grid-column: 1 / -1; background: #fff; border-radius: 18px; padding: 14px; text-align: center; font-size: 20px; }
+.chant { grid-column: 1 / -1; background: #FFF4D8; border-radius: 18px; padding: 14px; text-align: center; font-size: 18px; line-height: 1.5; }
+.chant button { font-size: 20px; border: 0; border-radius: 14px; padding: 12px 20px; background: #E8743B; color: #fff; font-weight: 800; margin-bottom: 6px; }
+.goiy { grid-column: 1 / -1; background: #fff; border-radius: 18px; padding: 14px; font-size: 16px; line-height: 1.5; border: 2px dashed #F5B82E; }
 .cau button { margin-top: 8px; font-size: 18px; border: 0; border-radius: 12px; padding: 10px 16px; background: var(--teal); color: #fff; font-weight: 800; }
 footer { text-align: center; color: var(--soft); font-size: 13px; padding: 10px 16px 30px; }
 </style>
@@ -38,8 +41,11 @@ if (QS.get('u')) $('tt').textContent = QS.get('u');
 function say(t, then) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; const v = speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v; u.rate = .8; if (then) u.onend = then; speechSynthesis.speak(u); }
 const list = words.map(w => (window.KHO_TU || []).find(W => W.w.toLowerCase() === w) || { w, img: '' });
 $('m').innerHTML = list.map((W, i) => `<button class="w" data-i="${i}">${W.img ? `<img src="${/^data:/.test(W.img) ? W.img : new URL(W.img, BASE).href}" alt="">` : ''}${esc(W.w)}</button>`).join('')
-  + `<div class="cau" id="cauBox" hidden></div>`;
+  + `<div class="cau" id="cauBox" hidden></div>`
+  + (list.length ? `<div class="chant"><button id="bChant">▶ Chant cùng con</button><div id="chantTxt">${list.map(W => { const S = window.CauMau && CauMau.of(W.w, unit), w = W.w.charAt(0).toUpperCase() + W.w.slice(1); return `${esc(w)}, ${esc(W.w)}! ${esc(S ? S.a : w + '!')}`; }).join('<br>')}</div></div>` : '')
+  + `<div class="goiy">💡 <b>Gợi ý cho ba mẹ:</b> hỏi con bằng tiếng Việt <b>"Hôm nay Pip giúp ai?"</b>, <b>"Con dạy mẹ từ nào?"</b> rồi để con chỉ hình, nói và làm động tác. Không cần bắt con đọc lại; con nói được một từ là đã giỏi rồi. Buổi học tới con kể cho cô và các bạn nghe về <b>Nhiệm vụ của Pip</b> nhé!</div>`;
 document.querySelectorAll('button.w').forEach(b => b.onclick = () => { const W = list[+b.dataset.i], S = window.CauMau && CauMau.of(W.w, unit); $('cauBox').hidden = !S; if (S) $('cauBox').innerHTML = `<b>${esc(S.q)}</b><br>${esc(S.a)}`; say(W.w, S ? () => setTimeout(() => say(S.q + ' ' + S.a), 400) : null); });
+{ const b = $('bChant'); if (b) b.onclick = () => { const L = list.map(W => { const S = window.CauMau && CauMau.of(W.w, unit), w = W.w.charAt(0).toUpperCase() + W.w.slice(1); return `${w}, ${W.w}! ${S ? S.a : w + '!'}`; }); let i = 0; const next = () => { if (i < L.length) say(L[i++], () => setTimeout(next, 700)); }; next(); }; } // chant: máy đọc từng câu, con nói theo
 setTimeout(() => { if (window.speechSynthesis && !speechSynthesis.getVoices().some(v => /^en/i.test(v.lang))) $('noVoice').hidden = false; }, 1500);
 </script>
 </body>
