@@ -32,6 +32,8 @@
 #nav button{border:0;border-radius:50%;width:54px;height:54px;font-size:28px;background:#fff;cursor:pointer}
 #in{display:none}
 [hidden]{display:none!important}
+.denPin{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle 290px at var(--x,960px) var(--y,560px),rgba(4,8,26,0) 0,rgba(4,8,26,0) 62%,rgba(4,8,26,.95) 100%)}
+.denNut{position:absolute;right:24px;bottom:24px;z-index:7;border:0;border-radius:16px;background:#FFE58A;font:700 26px Arial;padding:10px 18px;cursor:pointer}
 .chon{border:0;border-radius:40px;background:#fff;width:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;box-shadow:0 14px 0 rgba(0,0,0,.14);font-family:inherit;transition:transform .4s,opacity .4s}
 .chon img{height:430px} .chon span{font-size:300px;line-height:1.1} .chon b{font-size:64px;color:#543520}
 .chon.da{transform:scale(1.08);box-shadow:0 0 0 14px #FFC93C,0 0 60px #FFC93C} .chon.mo{opacity:.35;transform:scale(.9)}
@@ -129,13 +131,20 @@
   const DA_K = 'songkim_qua_nha', daNhaRoi = () => { try { return (JSON.parse(localStorage.getItem('songkim_qua_nha_tiet') || '{}')[STORE] || '') === String(tiet); } catch (e) { return false; } };
   function gopDaNha() { if (daNhaRoi()) return false; try { const o = JSON.parse(localStorage.getItem(DA_K) || '{}'); o[STORE] = (o[STORE] || 0) + 1; localStorage.setItem(DA_K, JSON.stringify(o));
       const t = JSON.parse(localStorage.getItem('songkim_qua_nha_tiet') || '{}'); t[STORE] = String(tiet); localStorage.setItem('songkim_qua_nha_tiet', JSON.stringify(t)); } catch (e) {} return true; }
+  const BN = Q.get('bat_ngo') || '', bnBan = Q.get('bn_ban') || '', bnTen = Q.get('bn_ten') || ''; // đợt C mục 8: ngày bất ngờ (mỗi unit một lần, nội dung tiết giữ nguyên)
+  const denPin = () => BN === 'dem' ? `<div class="denPin"></div><button class="denNut" data-den="1" title="Bật hoặc tắt đèn (phím L)">💡 Bật đèn</button>` : '';
   const theAn = (x, h, extra = '') => the(x, h, extra).replace('class="the"', 'class="the an" title="Bấm để lật tên"'); // thẻ che tên: cả lớp gọi tên trước, bấm mới hiện
   if (co('mo')) {
     // 1. hát chào: mở tiết bằng lời chào cố định
-    add(() => `${deco}<div class="t">♪ Hello song ♪</div>
+    add(() => `${deco}<div class="t">${BN === 'thi_tham' ? '🤫 Whisper Hello 🤫' : '♪ Hello song ♪'}</div>${BN === 'thi_tham' ? '<div class="sub" style="top:160px;color:#7A3FA0">Ngày bất ngờ: hát thì thầm thật nhỏ nhé… suỵt!</div>' : ''}
     <img src="${CH('pip_reo')}" style="position:absolute;left:260px;top:330px;height:330px"><img src="${CH('co_anh_vay_tay')}" style="position:absolute;left:760px;top:250px;height:600px"><img src="${CH('ben_reo')}" style="position:absolute;right:420px;bottom:60px;height:360px"><img src="${CH('mia_reo')}" style="position:absolute;right:160px;bottom:60px;height:360px">
     <button class="play" data-hat="hello" style="top:880px">▶ Hát cùng Pip</button>
-    <div class="note" style="right:auto">Cô bấm nút để hát cùng Pip, hoặc mở bài Hello song của cô.</div>`);
+    <div class="note" style="right:auto">${BN === 'thi_tham' ? 'Ngày bất ngờ: cô và cả lớp hát Hello thì thầm, như sợ đánh thức bạn thú đang ngủ. Hát xong cả lớp cười to "Hello!" một lần.' : 'Cô bấm nút để hát cùng Pip, hoặc mở bài Hello song của cô.'}</div>`);
+    if (BN === 'ban_cu' && bnBan) add(() => `${deco}<div class="t" style="font-size:96px">Ai ghé thăm lớp mình?</div><div class="sub" style="top:170px">Ngày bất ngờ: một bạn cũ tới chơi!</div>
+    <img class="mobong" src="${esc(bnBan)}" style="position:absolute;left:760px;top:300px;height:520px">
+    <img src="${CH('pip_reo')}" style="position:absolute;left:260px;top:380px;height:340px">
+    <div class="bub" style="position:absolute;left:1260px;right:120px;top:380px;font-size:60px;text-align:center;color:#C2410C">Hello${bnTen ? ', ' + esc(bnTen) : ''}!</div>
+    <div class="note">Bạn ${esc(bnTen || 'thú')} ở trại ghé thăm. Cả lớp vẫy tay chào "Hello!". Bạn ấy sẽ xem cả lớp học hôm nay.</div>`);
     // 2. Pip nhớ lại – Hôm trước… (khoảng 30 giây, chỉ dùng từ đã học)
     if (trW.length) add(() => `${deco}<div class="t" style="font-size:96px">Hôm trước…</div>
     <div class="sub" style="top:170px">${trBan && trTen ? `Cả đoàn đã giúp bạn ${esc(trTen)}${trNoi ? ' ở ' + esc(trNoi) : ''}!` : trNoi ? `Cả đoàn đã tới ${esc(trNoi)}!` : 'Pip nhớ lại chuyến đi hôm trước'}</div>
@@ -213,9 +222,14 @@
     <div style="position:absolute;left:${cx - 230}px;top:${cy - 95}px;width:460px;height:190px;border-radius:95px;background:#8BD34E;border:10px solid #fff;display:flex;align-items:center;justify-content:center;font-size:${chuDe.length > 9 ? 56 : 76}px;font-weight:700;color:#24410F;box-shadow:0 10px 0 rgba(0,0,0,.15);text-align:center">${esc(chuDe)}</div>
     ${pos.map(([x, y], i) => the(W[i], h, `position:absolute;left:${x - h * .45}px;top:${y - h / 2}px`)).join('')}`; });
   // 8. trò chơi cả lớp (không chia đội thắng thua)
-  const missing = (vong, an) => add(() => `${deco}<div class="t" style="font-size:86px">What's missing?</div>${hang(hH, an)}
+  if (BN === 'dem' && W.length >= 2) add(() => `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#2B3F6B,#0B1428)"></div>
+    ${[...Array(30)].map((_, i) => `<div style="position:absolute;left:${(i * 131) % 1900}px;top:${(i * 79) % 600}px;width:${4 + i % 4}px;height:${4 + i % 4}px;border-radius:50%;background:#FFF6C8;opacity:${.4 + (i % 5) / 8}"></div>`).join('')}
+    <div class="t" style="font-size:100px;color:#FFF6C8;text-shadow:0 6px 0 #7A3FA0">🔦 Night game!</div><div class="sub" style="top:180px;color:#FFE58A">Ngày bất ngờ: trò chơi ban đêm</div>
+    <div style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:300px">🌙</div>
+    <div class="note" style="background:rgba(255,255,255,.8)">Các trang trò chơi sẽ tối như ban đêm. Cô rê chuột hoặc bút làm đèn pin soi từng thẻ, cả lớp gọi tên thẻ được soi. Bấm 💡 hoặc phím L để bật đèn.</div>`);
+  const missing = (vong, an) => add(() => `${deco}<div class="t" style="font-size:86px">What's missing?</div>${hang(hH, an)}${denPin()}
     <div class="note">${an == null ? `Vòng ${vong}: cả lớp đọc to các thẻ, rồi nhắm mắt lại… một thẻ sắp trốn!` : `Vòng ${vong}: thẻ nào trốn rồi? Cả lớp nói to tên nó!`}</div>`);
-  const cham = () => add(() => `${deco}<div class="t" style="font-size:86px">Look and touch!</div>${hang(hH)}
+  const cham = () => add(() => `${deco}<div class="t" style="font-size:86px">Look and touch!</div>${hang(hH)}${denPin()}
     <div class="note">Cô đọc một từ, cả lớp cùng chỉ tay về đúng hình và nói to tên thẻ. Mời một bạn lên chạm thẻ trên bảng, cả lớp vỗ tay khen bạn.</div>`);
   if (W.length >= 2) {
     if (loai === 'moi') { missing(1, null); missing(1, 1 % W.length); missing(2, null); missing(2, W.length - 1); }
@@ -338,6 +352,7 @@
     $('s').querySelectorAll('[data-hat]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const h = b.dataset.hat;
       if (h === 'hello') Chant.song('Hello song', HELLO); else if (h === 'bye') Chant.song('Goodbye song', BYE);
       else Chant.play(W, `${chuDe} chant`, w => qa(w)[1], { max: 8 }); });
+    $('s').querySelectorAll('[data-den]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const d = $('s').querySelector('.pg .denPin'); if (d) { d.hidden = !d.hidden; b.textContent = d.hidden ? '🔦 Tắt đèn' : '💡 Bật đèn'; } });
     $('s').querySelectorAll('[data-noi2]').forEach(b => b.onclick = ev => { ev.stopPropagation(); doc(b.dataset.noi2); });
     $('s').querySelectorAll('[data-chon]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [kk, v] = b.dataset.chon.split(':'), o = chon(); o[kk] = v; try { sessionStorage.setItem(CHON_K, JSON.stringify(o)); } catch (e) {}
       $('s').querySelectorAll('[data-chon]').forEach(x => { x.classList.toggle('da', x === b); x.classList.toggle('mo', x !== b); }); });
@@ -363,6 +378,7 @@
   }
   function fit() { const z = Math.min(innerWidth / 1920, innerHeight / 1080); const s = $('s'); s.style.transform = `scale(${z})`; s.style.left = (innerWidth - 1920 * z) / 2 + 'px'; s.style.top = (innerHeight - 1080 * z) / 2 + 'px'; }
   addEventListener('resize', fit); fit();
+  addEventListener('pointermove', e => { const d = $('s').querySelector('.pg:not(.cu) .denPin'); if (!d) return; const r = $('s').getBoundingClientRect(); d.style.setProperty('--x', ((e.clientX - r.left) / r.width * 1920).toFixed(0) + 'px'); d.style.setProperty('--y', ((e.clientY - r.top) / r.height * 1080).toFixed(0) + 'px'); }); // đèn pin theo chuột/bút
   $('wrap').onclick = e => { if (document.querySelector('.chOv')) return; show(k + (e.clientX > innerWidth / 3 ? 1 : -1)); };
   $('bLui').onclick = () => show(k - 1); $('bToi').onclick = () => k === T.length - 1 ? ve() : show(k + 1);
   $('bVe').onclick = ve;
@@ -374,6 +390,7 @@
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(k - 1); }
     else if (e.key === 'Home') show(0); else if (e.key === 'End') show(T.length - 1);
     else if (e.key === 'f' || e.key === 'F') full();
+    else if (e.key === 'l' || e.key === 'L') { const b = $('s').querySelector('.pg [data-den]'); b && b.click(); }
     else if (e.key === 't' || e.key === 'T') { const b = $('s').querySelector('.pg [data-loike]'); b && b.click(); }
     else if (e.key === 'Escape' && !document.fullscreenElement) ve();
   });
