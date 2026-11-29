@@ -2,6 +2,9 @@
 // Trò chơi đọc mẫu: có bản ghi của cô thì phát giọng cô, chưa có thì dùng giọng máy.
 (function () {
   const DB = 'songkim_giong', ST = 'tu';
+  // Bản ghi có sẵn của cô Anh (đóng gói cùng app, máy nào cũng nghe được). Bản cô tự ghi trên máy được ưu tiên hơn.
+  const SAN = { 'pipke truyen daohatmam unit pets': 'pipke_truyen_daohatmam_unit_pets.m4a' }; // Lớp Mầm · Unit 5 Pets · Vịt con chơi trốn tìm (29-11-2026)
+  const SAN_GOC = (() => { try { return new URL('giong_co_san/', document.currentScript.src).href; } catch (e) { return '../chung/giong_co_san/'; } })();
   const key = t => String(t).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
   let dbP = null, keys = new Set(), audio = null, finCur = null, tok = 0;
   const open = () => dbP || (dbP = new Promise((res, rej) => {
@@ -10,7 +13,7 @@
   }));
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction(ST, mode), s = t.objectStore(ST), out = fn(s); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); }));
   const ready = open().then(() => tx('readonly', s => s.getAllKeys())).then(k => { keys = new Set(k || []); return keys; }).catch(() => keys);
-  const has = t => keys.has(key(t));
+  const has = t => keys.has(key(t)) || !!SAN[key(t)];
   const get = t => tx('readonly', s => s.get(key(t)));
   const put = (t, blob) => tx('readwrite', s => s.put(blob, key(t))).then(() => keys.add(key(t)));
   const del = t => tx('readwrite', s => s.delete(key(t))).then(() => keys.delete(key(t)));
@@ -20,10 +23,11 @@
   // phát giọng cô; trả về Promise xong khi phát hết, bị dừng hoặc lỗi
   function play(t, maxMs = 6000) {
     stop(); const my = tok;
-    return get(t).then(blob => new Promise(res => {
-      if (!blob || my !== tok) return res(false);
-      const url = URL.createObjectURL(blob), a = audio = new Audio(url); let done = false;
-      const fin = ok => { if (done) return; done = true; if (finCur === fin) finCur = null; if (audio === a) audio = null; URL.revokeObjectURL(url); res(ok); };
+    return get(t).catch(() => null).then(blob => new Promise(res => {
+      const san = !blob && SAN[key(t)] ? SAN_GOC + SAN[key(t)] : '';
+      if ((!blob && !san) || my !== tok) return res(false);
+      const url = san || URL.createObjectURL(blob), a = audio = new Audio(url); let done = false;
+      const fin = ok => { if (done) return; done = true; if (finCur === fin) finCur = null; if (audio === a) audio = null; if (!san) URL.revokeObjectURL(url); res(ok); };
       const slow = window.AmSongKim && AmSongKim.cham(); if (slow) { a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = .75; }
       finCur = fin; a.onended = () => fin(true); a.onerror = () => fin(false); setTimeout(() => fin(true), maxMs * (slow ? 1.4 : 1));
       a.play().catch(() => fin(false));
@@ -40,5 +44,5 @@
     let n = 0; for (const [k, v] of Object.entries(d.tu)) { const bin = atob(v.data), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); await put(k, new Blob([u], { type: v.type || 'audio/webm' })); n++; }
     return n;
   }
-  window.GiongCo = { ready, has, play, stop, put, del, all, get, key, exportAll, importAll };
+  window.GiongCo = { SAN, ready, has, play, stop, put, del, all, get, key, exportAll, importAll };
 })();
