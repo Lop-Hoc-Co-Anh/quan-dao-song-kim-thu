@@ -3,7 +3,7 @@
 (function () {
   const DB = 'songkim_giong', ST = 'tu';
   // Bản ghi có sẵn của cô Anh (đóng gói cùng app, máy nào cũng nghe được). Bản cô tự ghi trên máy được ưu tiên hơn.
-  const SAN = { 'pipke truyen daohatmam unit pets': 'pipke_truyen_daohatmam_unit_pets.m4a' }; // Lớp Mầm · Unit 5 Pets · Vịt con chơi trốn tìm (29-11-2026)
+  const SAN = { 'pipke truyen daohatmam unit pets': 'pipke_truyen_daohatmam_unit_pets.m4a', 'pipke truyen daohatmam unit food': 'pipke_truyen_daohatmam_unit_food.m4a' }; // Unit 6 Food · Sóc con đói bụng // Lớp Mầm · Unit 5 Pets · Vịt con chơi trốn tìm (29-11-2026)
   const SAN_GOC = (() => { try { return new URL('giong_co_san/', document.currentScript.src).href; } catch (e) { return '../chung/giong_co_san/'; } })();
   const key = t => String(t).toLowerCase().replace(/[’']/g, "'").replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
   let dbP = null, keys = new Set(), audio = null, finCur = null, tok = 0;
