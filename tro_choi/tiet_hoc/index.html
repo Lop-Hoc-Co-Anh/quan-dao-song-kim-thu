@@ -32,6 +32,9 @@
 #nav button{border:0;border-radius:50%;width:54px;height:54px;font-size:28px;background:#fff;cursor:pointer}
 #in{display:none}
 [hidden]{display:none!important}
+.chon{border:0;border-radius:40px;background:#fff;width:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;box-shadow:0 14px 0 rgba(0,0,0,.14);font-family:inherit;transition:transform .4s,opacity .4s}
+.chon img{height:430px} .chon span{font-size:300px;line-height:1.1} .chon b{font-size:64px;color:#543520}
+.chon.da{transform:scale(1.08);box-shadow:0 0 0 14px #FFC93C,0 0 60px #FFC93C} .chon.mo{opacity:.35;transform:scale(.9)}
 .the.an b{color:transparent;text-shadow:none} .the.an b::after{content:"?";color:#E8743B;position:absolute;left:0;right:0} .the.an{position:relative;cursor:pointer} .the.an b{position:relative}
 .mobong{animation:moBong 2.6s .9s both} @keyframes moBong{0%{filter:brightness(0) drop-shadow(0 0 18px #FFE14D);transform:scale(.9)} 70%{filter:brightness(1.3) drop-shadow(0 0 30px #FFE14D);transform:scale(1.08)} 100%{filter:none;transform:scale(1)}}
 .tuke{position:absolute;left:470px;right:60px;top:240px;bottom:170px;overflow:hidden;display:flex;flex-wrap:wrap;gap:26px;justify-content:center;align-content:flex-start}
@@ -116,6 +119,16 @@
   const trW = [...new Set((Q.get('tr_tu') || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean))].map(w => ({ w, img: (find(w) || {}).img })).filter(x => x.img).sort(() => Math.random() - .5).slice(0, 3);
   const GIUP = window.LichTiet && LichTiet.giupPip(`${DAO}:${tiet}`); // bạn giúp Pip của tiết này
   const giupTen = GIUP ? GIUP.join(' và ') : '';
+  const STORE = { dao_hat_mam: 'daohatmam', dao_cau_vong: 'daocauvong' }[DAO] || 'daosongkim3d';
+  // lựa chọn của cả lớp trong tiết này (đợt B mục 10): ai dẫn đường, chant kiểu nào
+  const CHON_K = 'sk_chon_' + DAO + '_' + tiet, chon = () => { try { return JSON.parse(sessionStorage.getItem(CHON_K) || '{}'); } catch (e) { return {}; } };
+  const KIEU_CHANT = { tho: ['🐰', 'nhảy kiểu thỏ'], ech: ['🐸', 'nhảy kiểu ếch'], voi: ['🐘', 'đi kiểu voi'], chim: ['🐦', 'vỗ cánh như chim'] };
+  const chonTrang = (k, tieuDe, sub, a, b) => add(() => { const c = chon()[k]; return `${deco}<div class="t" style="font-size:90px">${tieuDe}</div><div class="sub" style="top:170px">${sub}</div>
+    <div style="position:absolute;left:120px;right:120px;top:280px;bottom:120px;display:flex;justify-content:center;gap:120px">${[a, b].map(o => `<button data-chon="${k}:${o.v}" class="chon${c === o.v ? ' da' : c ? ' mo' : ''}">${o.h}<b>${o.ten}</b></button>`).join('')}</div>
+    <div class="note">Cả lớp giơ tay chọn. Cô đếm tay rồi bấm vào hình được chọn nhiều hơn.</div>`; });
+  const DA_K = 'songkim_qua_nha', daNhaRoi = () => { try { return (JSON.parse(localStorage.getItem('songkim_qua_nha_tiet') || '{}')[STORE] || '') === String(tiet); } catch (e) { return false; } };
+  function gopDaNha() { if (daNhaRoi()) return false; try { const o = JSON.parse(localStorage.getItem(DA_K) || '{}'); o[STORE] = (o[STORE] || 0) + 1; localStorage.setItem(DA_K, JSON.stringify(o));
+      const t = JSON.parse(localStorage.getItem('songkim_qua_nha_tiet') || '{}'); t[STORE] = String(tiet); localStorage.setItem('songkim_qua_nha_tiet', JSON.stringify(t)); } catch (e) {} return true; }
   const theAn = (x, h, extra = '') => the(x, h, extra).replace('class="the"', 'class="the an" title="Bấm để lật tên"'); // thẻ che tên: cả lớp gọi tên trước, bấm mới hiện
   if (co('mo')) {
     // 1. hát chào: mở tiết bằng lời chào cố định
@@ -136,6 +149,15 @@
     <div style="position:absolute;left:560px;right:120px;top:470px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
       ${[['👉', 'Bấm bút chuyển trang'], ['🥁', 'Đếm 1-2-3-4 vào chant'], ['🤸', 'Làm mẫu động tác'], [`<img src="${TK[0]}" style="height:58px;vertical-align:middle">`, 'Mang phần thưởng về đảo']].map(([e, t]) => `<div class="bub" style="font-size:42px;padding:16px 26px;display:flex;align-items:center;gap:18px"><span style="font-size:60px">${e}</span>${t}</div>`).join('')}</div>
     <div class="note">${giupTen ? 'Máy chọn lần lượt theo danh sách lớp (ai cũng tới lượt). Bé nhút nhát luôn có một bạn làm cùng.' : 'Cô chọn 1–2 bạn. Muốn máy tự xoay vòng: nhập danh sách lớp một lần trong ô Tên của bất kỳ trò chơi nào.'}</div>`);
+    // 3b. Ở nhà con dạy ai? (nhiệm vụ của Pip trên thẻ về nhà) – có bạn kể thì cả lớp góp thêm một viên đá, không ghi tên, không nhắc bé chưa làm
+    if (trW.length) add(() => `${deco}<div class="t" style="font-size:90px">Ở nhà con dạy ai?</div>
+    <div class="sub" style="top:170px">Nhiệm vụ của Pip: dạy ba mẹ một từ kèm động tác</div>
+    <img src="${CH('pip_reo')}" style="position:absolute;left:110px;top:300px;height:360px"><img src="${CH('co_anh_vay_tay')}" style="position:absolute;left:470px;top:270px;height:560px">
+    <div id="ruongNha" style="position:absolute;left:980px;top:300px;width:620px;height:460px;border-radius:40px;background:rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+      <img src="${TK[0]}" style="height:220px" id="daNha"><div style="font-size:44px;font-weight:700;color:#7A3FA0;text-align:center" id="daNhaTxt">${daNhaRoi() ? 'Cả lớp đã góp thêm 1 viên!' : 'Bạn nào dạy ba mẹ rồi giơ tay kể nào!'}</div>
+      <button class="play" data-danha="1" style="position:static;transform:none;font-size:40px;padding:14px 36px${daNhaRoi() ? ';opacity:.5' : ''}">💖 Có bạn kể! Góp thêm 1 viên</button></div>
+    <div class="note">Mời vài bạn kể và làm động tác, cả lớp vỗ tay. Không gọi tên bạn chưa làm. Viên đá góp thêm được cộng vào đảo khi quay về.</div>`);
+    chonTrang('dan', 'Hôm nay ai dẫn đường?', 'Ben hay Mia?', { v: 'ben', ten: 'Ben', h: `<img src="${CH('ben_reo')}">` }, { v: 'mia', ten: 'Mia', h: `<img src="${CH('mia_reo')}">` });
   }
   if (co('hoc')) {
     SEC = 'the';
@@ -143,7 +165,8 @@
     add(() => `${deco}<div style="position:absolute;left:0;right:0;top:60px;text-align:center;font:700 40px Arial;color:#1F5F8B">${esc(TEN_DAO)}${tuan ? ` · Tuần ${esc(tuan)}` : ''}${tiet ? ` · Tiết ${esc(tiet)}` : ''}</div>
     <div class="t" style="top:120px;font-size:120px">${esc(unit)}</div><div class="sub" style="top:290px;font-size:52px">${esc(TEN_LOAI)}${nd ? ' · ' + esc(nd) : ''}</div>
     <div style="position:absolute;left:340px;right:340px;top:430px;display:flex;justify-content:center;flex-wrap:wrap;gap:22px">${W.map(() => { const h = W.length > 6 ? 200 : 240; return `<div class="hole" style="height:${h}px;width:${Math.round(h * .9)}px;font-size:${h * .55}px">?</div>`; }).join('')}</div>
-    <img src="${CH('ben_reo')}" style="position:absolute;left:40px;bottom:20px;height:330px"><img src="${CH('mia_reo')}" style="position:absolute;right:40px;bottom:20px;height:330px">
+    <img src="${CH('ben_reo')}" style="position:absolute;left:40px;bottom:20px;height:${chon().dan === 'ben' ? 400 : 330}px"><img src="${CH('mia_reo')}" style="position:absolute;right:40px;bottom:20px;height:${chon().dan === 'mia' ? 400 : 330}px">
+    ${chon().dan ? `<div style="position:absolute;${chon().dan === 'ben' ? 'left:120px' : 'right:120px'};bottom:${chon().dan ? 420 : 350}px;font-size:90px">🚩</div>` : ''}
     <div class="note" style="left:400px;right:400px;text-align:center">Hôm nay có ${W.length} bí mật! Cả lớp đoán xem là gì nhé…</div>`);
     // 5. trên đảo: Pip giao thử thách hôm nay (bạn thú hôm trước còn là bóng mờ thì giờ hiện rõ)
     if (ban) add(() => `<img src="${esc(ban)}" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover">
@@ -154,7 +177,6 @@
       <img src="${CH('pip_noi')}" style="height:230px"><div class="bub" style="font-size:42px;line-height:1.35;color:#1F5F8B">${esc(ke || "Let's go!")}</div></div>`);
   }
   // 5b. truyện Pip kể bằng giọng cô (nếu unit này có truyện)
-  const STORE = { dao_hat_mam: 'daohatmam', dao_cau_vong: 'daocauvong' }[DAO] || 'daosongkim3d';
   const TR = window.LOI_KE && LOI_KE.truyenOf && LOI_KE.truyenOf(STORE, unit);
   if (TR && co('hoc')) add(() => `${deco}<div class="t" style="font-size:80px">Pip kể chuyện</div><div class="sub" style="top:150px;font-size:40px">${esc(TR.ten.replace(/^Truyện:\s*/, ''))}</div>
     <img src="${CH('pip_noi')}" style="position:absolute;left:40px;top:230px;height:380px">${ban_img ? `<img src="${esc(ban_img)}" style="position:absolute;left:50px;top:600px;height:330px">` : ''}
@@ -175,6 +197,15 @@
     <button class="play" data-cham="${esc(x.w)}" style="left:1240px;top:690px;transform:none;font-size:44px;padding:16px 36px;background:#3E8E2F;box-shadow:0 10px 0 #24611A">🐢 Đọc chậm</button>
     <div style="position:absolute;right:40px;top:40px;display:flex;gap:6px;background:rgba(255,255,255,.75);padding:8px 16px;border-radius:40px">${W.map((y, j) => `<img src="${TK[0]}" style="height:60px;${j > i ? 'opacity:.22;filter:grayscale(1)' : ''}">`).join('')}</div>
     <div class="note" style="right:auto;font-size:24px">Bấm vào thẻ để nghe đọc mẫu, nút 🐢 để nghe thật chậm. Cả lớp đọc 3 lần, rồi tổ – nhóm – cá nhân.</div>`; }));
+  // 6b. Pip cố tình nói sai một lần (đợt B mục 7): cả lớp sửa "No! …!", Pip cảm ơn
+  if (W.length >= 2) { const iD = Math.random() * W.length | 0, iS = (iD + 1 + (Math.random() * (W.length - 1) | 0)) % W.length, D0 = W[iD], S0 = W[iS], hoa = w => w.charAt(0).toUpperCase() + w.slice(1);
+    add(() => `${deco}<div class="t" style="font-size:90px">Oops! Pip nhầm rồi?</div>
+    ${theAn(D0, 760, 'position:absolute;left:120px;top:200px')}
+    <img src="${CH('pip_noi')}" style="position:absolute;left:1010px;top:300px;height:330px">
+    <div class="bub" style="position:absolute;left:1330px;right:80px;top:260px;font-size:80px;text-align:center;color:#1F5F8B">${esc(hoa(S0.w))}?</div>
+    <button class="play" data-noi2="${esc(hoa(S0.w))}?" style="left:1360px;top:470px;transform:none;font-size:36px;padding:12px 30px;background:#1F5F8B;box-shadow:0 10px 0 #123C5A">🔊 Pip nói</button>
+    <div class="bub sauLat" hidden style="position:absolute;left:1010px;right:80px;top:680px;font-size:58px;text-align:center;color:#C2410C;background:#FFF4D8">No! ${esc(hoa(D0.w))}! <span style="color:#3E8E2F">– Oops! Thank you!</span></div>
+    <div class="note">Pip chỉ hình mà gọi sai tên. Cả lớp sửa to "No! ${esc(hoa(D0.w))}!" rồi cô bấm vào thẻ để lật tên. Pip cảm ơn cả lớp.</div>`); }
   // 7. từ hôm nay (sơ đồ ôn lại cả bộ thẻ vừa lật)
   add(() => { const n = W.length, cx = 960, cy = 600, pos = W.map((x, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * 600, cy + Math.sin(a) * 330]; }), h = n > 6 ? 200 : 230;
     return `${deco}<div class="t" style="font-size:80px">Today's words</div>
@@ -214,12 +245,15 @@
     <img src="${CH('pip_reo')}" style="position:absolute;left:300px;top:300px;height:380px"><img src="${CH('ben_reo')}" style="position:absolute;left:760px;top:260px;height:480px"><img src="${CH('mia_reo')}" style="position:absolute;left:1120px;top:260px;height:480px">
     <button class="play" data-tro="1" style="top:800px">▶ Vào thử thách trên đảo</button>
     <div class="note" style="right:auto">Không bắt buộc: lớp nhỏ hoặc hết giờ thì cô bấm sang trang sau.</div>`); }
-  // 9. chant (bạn giúp Pip đếm nhịp)
+  // 9. chant (bạn giúp Pip đếm nhịp); cả lớp chọn kiểu vận động
   SEC = 'chant';
+  { const ds = Object.entries(KIEU_CHANT), a = ds[(+tiet || 0) % ds.length], b = ds[((+tiet || 0) + 1) % ds.length];
+    chonTrang('chant', 'Chant kiểu nào?', 'Vừa chant vừa vận động', { v: a[0], ten: a[1][1], h: `<span>${a[1][0]}</span>` }, { v: b[0], ten: b[1][1], h: `<span>${b[1][0]}</span>` }); }
   add(() => `${deco}<div class="t" style="font-size:86px">Let's chant!</div>
     <div style="position:absolute;left:120px;right:120px;top:210px;display:grid;grid-template-columns:${W.length > 4 ? '1fr 1fr' : '1fr'};gap:22px 50px">
     ${W.map(x => { const a = qa(x.w)[1].replace(/\.$/, '!'), w = x.w.charAt(0).toUpperCase() + x.w.slice(1); return `<div class="bub" style="display:flex;align-items:center;gap:24px;font-size:${W.length > 6 ? 38 : 44}px;padding:10px 24px"><img src="${esc(x.img)}" style="height:${W.length > 6 ? 90 : 110}px;width:120px;object-fit:contain">${esc(w)}, ${esc(x.w)}! ${esc(a)}</div>`; }).join('')}</div>
     ${giupTen ? `<div class="bub" style="position:absolute;left:40px;top:930px;font-size:34px;padding:12px 24px;background:#FFE58A">🥁 ${esc(giupTen)} đếm 1-2-3-4!</div>` : ''}
+    ${KIEU_CHANT[chon().chant] ? `<div class="bub" style="position:absolute;right:40px;top:930px;font-size:34px;padding:12px 24px;background:#EAF7D9">${KIEU_CHANT[chon().chant][0]} Vừa chant vừa ${esc(KIEU_CHANT[chon().chant][1])}!</div>` : ''}
     <button class="play" data-hat="chant" style="top:930px;font-size:40px;padding:14px 40px">▶ Chant cùng Pip</button>`);
   if (loai === 'on') add(() => `${deco}<div class="t" style="font-size:86px">Worksheet time!</div><div style="position:absolute;left:0;right:0;top:300px;text-align:center;font-size:260px">✏️🖍️</div>
     <div class="note">Cô phát phiếu (nút 🖨 In phiếu ở góc trên): khoanh tròn hình đúng, nối từ với hình.</div>`);
@@ -300,10 +334,14 @@
     k = moi; window.Chant && Chant.close();
     $('s').querySelectorAll('.pg.cu').forEach(e => e.remove()); const cu = $('s').querySelector('.pg'); if (cu) cu.remove();
     $('s').innerHTML = `<div class="pg">${T[k]()}</div>`; $('dem').textContent = `${k + 1} / ${T.length} · ${unit} · ${TEN_LOAI}`;
-    $('s').querySelectorAll('[data-noi]').forEach(e => e.onclick = ev => { ev.stopPropagation(); if (e.classList.contains('an')) { e.classList.remove('an'); doc(e.dataset.noi); return; } docThe(e.dataset.noi); }); // thẻ che tên: bấm lần đầu lật tên
+    $('s').querySelectorAll('[data-noi]').forEach(e => e.onclick = ev => { ev.stopPropagation(); if (e.classList.contains('an')) { e.classList.remove('an'); doc(e.dataset.noi); $('s').querySelectorAll('.pg .sauLat').forEach(x => x.hidden = false); return; } docThe(e.dataset.noi); }); // thẻ che tên: bấm lần đầu lật tên
     $('s').querySelectorAll('[data-hat]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const h = b.dataset.hat;
       if (h === 'hello') Chant.song('Hello song', HELLO); else if (h === 'bye') Chant.song('Goodbye song', BYE);
       else Chant.play(W, `${chuDe} chant`, w => qa(w)[1], { max: 8 }); });
+    $('s').querySelectorAll('[data-noi2]').forEach(b => b.onclick = ev => { ev.stopPropagation(); doc(b.dataset.noi2); });
+    $('s').querySelectorAll('[data-chon]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [kk, v] = b.dataset.chon.split(':'), o = chon(); o[kk] = v; try { sessionStorage.setItem(CHON_K, JSON.stringify(o)); } catch (e) {}
+      $('s').querySelectorAll('[data-chon]').forEach(x => { x.classList.toggle('da', x === b); x.classList.toggle('mo', x !== b); }); });
+    $('s').querySelectorAll('[data-danha]').forEach(b => b.onclick = ev => { ev.stopPropagation(); if (!gopDaNha()) return; b.style.opacity = .5; const d = $('daNha'); d && d.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5) rotate(12deg)', filter: 'drop-shadow(0 0 30px #FFE14D)' }, { transform: 'scale(1)' }], { duration: 1200, easing: 'ease-in-out' }); $('daNhaTxt').textContent = 'Cả lớp góp thêm 1 viên! Giỏi quá!'; });
     $('s').querySelectorAll('[data-cham]').forEach(b => b.onclick = ev => { ev.stopPropagation(); window.AmSongKim ? AmSongKim.docCham(b.dataset.cham) : doc(b.dataset.cham); });
     $('s').querySelectorAll('[data-truyen]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const m = b.dataset.truyen;
       if (window.GiongCo && GiongCo.has(m)) { try { speechSynthesis.cancel(); } catch (e) {} b.textContent = '⏹ Đang kể… (bấm để dừng)'; if (b._on) { GiongCo.stop(); return; } b._on = 1; GiongCo.play(m, 120000).then(() => { b._on = 0; b.textContent = '🔊 Nghe Pip kể (giọng cô)'; }); }
