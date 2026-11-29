@@ -28,7 +28,8 @@ html, body { margin: 0; background: #DCE7EE; color: var(--ink); font-family: 'Nu
 .ws { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; margin: 3mm 0; }
 .ws div { background: #fff; border-radius: 4mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm; border: .4mm solid #EFE3BD; }
 .ws img { height: 17mm; max-width: 100%; object-fit: contain; } .ws b { font: 800 6.2mm 'Baloo 2'; }
-.cau { font: 800 5.4mm 'Baloo 2'; color: #0D7068; margin-top: auto; } .home { font: 600 3.4mm/1.4 'Nunito'; color: var(--ink); margin-top: 1.5mm; }
+.cau { font: 800 5.4mm 'Baloo 2'; color: #0D7068; margin-top: auto; }
+.nv { display: flex; align-items: center; gap: 3mm; margin-top: 2mm; background: #FFF0C2; border: .5mm dashed #E8A317; border-radius: 4mm; padding: 2mm 3mm; font: 700 3.7mm/1.35 'Nunito'; } .nv img { height: 14mm; } .nv b { font-family: 'Baloo 2'; font-size: 4.6mm; color: #C2410C; } .home { font: 600 3.4mm/1.4 'Nunito'; color: var(--ink); margin-top: 1.5mm; }
 @media print { .bar { display: none; } body { background: #fff; } .pages { padding: 0; } .page { margin: 0; box-shadow: none; page-break-after: always; } @page { size: A4; margin: 0; } }
 </style>
 </head>
@@ -45,6 +46,7 @@ html, body { margin: 0; background: #DCE7EE; color: var(--ink); font-family: 'Nu
 <div class="pages" id="pages"></div>
 <script src="../tro_choi/chung/kho_tu.js"></script>
 <script src="../tro_choi/chung/cau_mau.js"></script>
+<script src="../tro_choi/chung/dong_tac.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -71,11 +73,12 @@ function draw() {
   PPCT.filter(r => r.unit === u).forEach(r => String(r.tu).split(/[;,/+]/).forEach(w => { const K = inKho(w.trim().toLowerCase()); if (K && !seen.has(K.w) && ws.length < 6 && CauMau.of(K.w, u)) { seen.add(K.w); ws.push(K); } }));
   const q = CauMau.question(ws.map(W => W.w), u), S = ws.map(W => CauMau.of(W.w, u)).find(x => x && x.q === q), cau = S ? `${S.q} – ${S.a}` : '';
   const url = `${WEB}?u=${encodeURIComponent(u)}&w=${encodeURIComponent(ws.map(W => W.w).join(','))}&dao=${DAO_DIR[D.key]}`;
-  const card = n => `<div class="card"><div class="top"><h2>${n ? esc(n) + ' học tiếng Anh' : 'Bé học tiếng Anh'}<small>${esc(D.book)} · ${esc(u)}${$('inLop').value ? ' · ' + esc($('inLop').value) : ''}</small></h2><div><div class="qr"></div><div class="qrnote">Quét để nghe</div></div></div>
+  const card = (n, i) => { const M = ws.length ? ws[(i || 0) % ws.length] : null, dt = M && window.DongTac && DongTac.of(M.w); return `<div class="card"><div class="top"><h2>${n ? esc(n) + ' học tiếng Anh' : 'Bé học tiếng Anh'}<small>${esc(D.book)} · ${esc(u)}${$('inLop').value ? ' · ' + esc($('inLop').value) : ''}</small></h2><div><div class="qr"></div><div class="qrnote">Quét để nghe</div></div></div>
     <div class="ws">${ws.map(W => `<div><img src="${imgOf(W)}" alt=""><b>${esc(W.w)}</b></div>`).join('')}</div>
     ${cau ? `<div class="cau">Mẫu câu: ${esc(cau)}</div>` : ''}
-    <div class="home">Ba mẹ chỉ vào từng hình và hỏi <b>"${esc(q)}"</b>, bé trả lời. Quét mã để nghe rồi cùng bé nói theo 5 phút mỗi ngày. Khen bé thật nhiều nhé!</div></div>`;
-  const ks = kids(), pages = []; for (let i = 0; i < ks.length; i += 2) pages.push(`<div class="page">${card(ks[i])}${ks[i + 1] !== undefined ? card(ks[i + 1]) : ''}</div>`);
+    ${M ? `<div class="nv"><img src="../tro_choi/chung/hinh/pip_noi.webp" alt=""><div><b>Nhiệm vụ của Pip:</b> con dạy ba mẹ từ <b>${esc(M.w)}</b>${dt ? ` kèm động tác ${esc(dt)}` : ''}. Buổi học tới con kể cho cô và các bạn nghe nhé!</div></div>` : ''}
+    <div class="home">Ba mẹ hỏi con bằng tiếng Việt: <b>"Hôm nay Pip giúp ai?"</b>, "Con dạy mẹ từ nào?", rồi để con chỉ hình và nói. Không cần bắt con đọc lại cả bài. Quét mã để nghe từ và chant cùng con vài phút. Khen con thật nhiều nhé!</div></div>`; };
+  const ks = kids(), pages = []; for (let i = 0; i < ks.length; i += 2) pages.push(`<div class="page">${card(ks[i], i)}${ks[i + 1] !== undefined ? card(ks[i + 1], i + 1) : ''}</div>`);
   $('pages').innerHTML = pages.join('');
   document.querySelectorAll('.qr').forEach(q => { if (window.QRCode) new QRCode(q, { text: url, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); else q.innerHTML = '<div style="font-size:2.5mm;word-break:break-all">' + esc(url) + '</div>'; });
 }
