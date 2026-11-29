@@ -24,15 +24,15 @@
   // dừng ngay bản đang phát và báo xong cho nơi đang chờ (không để treo)
   function stop() { tok++; if (audio) { try { audio.pause(); } catch (e) {} audio = null; } if (finCur) { const f = finCur; finCur = null; f(false); } }
   // phát giọng cô; trả về Promise xong khi phát hết, bị dừng hoặc lỗi
-  function play(t, maxMs = 6000) {
+  function play(t, maxMs = 6000, rate = 0) { // rate: tốc độ riêng (nút 🐢 Đọc chậm dùng .7)
     stop(); const my = tok;
     return get(t).catch(() => null).then(blob => new Promise(res => {
       const san = !blob && SAN[key(t)] ? SAN_GOC + SAN[key(t)] : '';
       if ((!blob && !san) || my !== tok) return res(false);
       const url = san || URL.createObjectURL(blob), a = audio = new Audio(url); let done = false;
       const fin = ok => { if (done) return; done = true; if (finCur === fin) finCur = null; if (audio === a) audio = null; if (!san) URL.revokeObjectURL(url); res(ok); };
-      const slow = window.AmSongKim && AmSongKim.cham(); if (slow) { a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = .75; }
-      finCur = fin; a.onended = () => fin(true); a.onerror = () => fin(false); setTimeout(() => fin(true), maxMs * (slow ? 1.4 : 1));
+      const r = rate || (window.AmSongKim && AmSongKim.cham() ? .75 : 1), slow = r < 1; if (slow) { a.preservesPitch = a.webkitPreservesPitch = true; a.playbackRate = r; }
+      finCur = fin; a.onended = () => fin(true); a.onerror = () => fin(false); setTimeout(() => fin(true), maxMs / r);
       a.play().catch(() => fin(false));
     })).catch(() => false);
   }

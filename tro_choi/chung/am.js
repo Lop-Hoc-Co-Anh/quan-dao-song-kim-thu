@@ -80,6 +80,6 @@
   const ve = b => { const on = cham(); b.textContent = on ? '🐢 Đọc chậm: BẬT' : '🐢 Đọc chậm: tắt'; b.setAttribute('aria-pressed', on); b.style.background = on ? '#FFE08A' : ''; };
   function nut(where, cls) { const b = document.createElement('button'); b.type = 'button'; b.dataset.amCham = '1'; if (cls) b.className = cls; b.title = 'Đọc tiếng Anh chậm lại cho các bạn nhỏ nghe kịp'; ve(b); b.onclick = e => { e.stopPropagation(); setCham(!cham()); }; if (where) where.appendChild(b); return b; }
   // đọc chậm một lần (dù chế độ đang tắt)
-  function docCham(t) { try { SS.cancel(); const u = new U(t); u.lang = 'en-US'; u.rate = .85; u._forceSlow = true; SS.speak(u); } catch (e) {} }
+  function docCham(t) { if (window.GiongCo && GiongCo.has(t)) { try { SS.cancel(); } catch (e) {} return GiongCo.play(t, 8000, .7); } /* có giọng cô thì đọc chậm bằng giọng cô */ try { SS.cancel(); const u = new U(t); u.lang = 'en-US'; u.rate = .85; u._forceSlow = true; SS.speak(u); } catch (e) {} }
   window.AmSongKim = { fileMode, split, slug, base: BASE, cham, setCham, nut, docCham, he: () => cham() ? 1.5 : 1 };
 })();
