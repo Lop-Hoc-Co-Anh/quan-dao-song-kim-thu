@@ -141,6 +141,17 @@ img.camp.fire { animation: fireflick .5s ease-in-out infinite alternate; transfo
 .af b { font-size: 24px; }
 .af small { font: 700 15px/1 var(--body); color: var(--soft); }
 .cer { width: 900px; text-align: center; justify-items: center; }
+.leDon { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 52%, rgba(255,240,180,.97), rgba(255,214,120,.95) 45%, rgba(214,120,40,.94)); font-family: 'Baloo 2', 'Comic Sans MS', Arial, sans-serif; }
+.ldT { position: absolute; left: 0; right: 0; top: 3vh; text-align: center; font: 800 clamp(28px, 4.4vw, 64px) 'Baloo 2'; color: #fff; text-shadow: 0 5px 0 #C2410C; }
+.ldVong { position: absolute; inset: 0; }
+.ldBan { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); height: 34vh; filter: drop-shadow(0 0 30px #fff); animation: ldBan 1.2s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ldBe { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; animation: ldVao .7s cubic-bezier(.2, 1.5, .4, 1) both; }
+.ldBe span { font-size: clamp(30px, 4vw, 60px); background: #fff; border-radius: 50%; width: 1.5em; height: 1.5em; display: grid; place-items: center; box-shadow: 0 6px 0 rgba(0,0,0,.15); }
+.ldBe b { font: 700 clamp(12px, 1.3vw, 20px) 'Nunito', Arial; color: #5B3412; background: rgba(255,255,255,.8); border-radius: 10px; padding: 1px 8px; margin-top: 4px; white-space: nowrap; }
+.ldNut { position: absolute; left: 0; right: 0; bottom: 3vh; display: flex; justify-content: center; gap: 16px; }
+@keyframes ldVao { from { opacity: 0; transform: translate(-50%, -50%) scale(.2); } }
+@keyframes ldBan { from { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-20deg); } }
+@media (prefers-reduced-motion: reduce) { .ldBe, .ldBan { animation: none; } }
 .cerRow { display: flex; align-items: flex-end; justify-content: center; gap: 22px; }
 .cerRow > img { height: 210px; }
 .cer .medal { width: 240px; height: 240px; animation: spinIn 1s cubic-bezier(.2, 1.4, .4, 1) both; }
@@ -565,7 +576,27 @@ function ceremony(p) {
   const [sx, sy] = SPOT[p.unit]; aim(sx, sy - 20, 2.3, 16);
   $('cSmall').textContent = `Hoàn thành vùng ${p.name}`; $('cTitle').textContent = `Bạn ${p.fname} đã về Trại Song Kim!`; $('cImg').src = `hinh/${p.friend}.webp`;
   $('cSay').textContent = 'Cả lớp vỗ tay nào! Từ nay bạn ấy ở Trại Song Kim cùng cả lớp, chờ ngày thắp sáng hải đăng.';
-  setTimeout(() => { $('ovCer').hidden = false; $('cClose').focus(); setPose('reo'); confetti(); }, 900);
+  const moChungNhan = () => { $('ovCer').hidden = false; $('cClose').focus(); setPose('reo'); confetti(); };
+  setTimeout(() => leDon(p, moChungNhan), 900);
+}
+// Đợt C mục 11: lễ đón bạn thú về trại – ký hiệu của tất cả các bé đứng quanh bạn thú, cả lớp chant lại bài của unit, rồi mới nhận chứng nhận
+function leDon(p, xong) {
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lop = (window.LichTiet && LichTiet.lop && LichTiet.lop()) || [], ds = lop.length ? lop : Array.from({ length: 10 }, () => ({ ky: '⭐', ten: '' }));
+  const ov = document.createElement('div'); ov.className = 'leDon';
+  const n = ds.length, R = n > 18 ? 300 : 260;
+  ov.innerHTML = `<div class="ldT">Chào mừng bạn ${esc(p.fname || '')} về trại!</div>
+    <div class="ldVong">${ds.map((k, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return `<div class="ldBe" style="left:calc(50% + ${Math.round(Math.cos(a) * R * 1.45)}px);top:calc(50% + ${Math.round(Math.sin(a) * R)}px);animation-delay:${(.25 + i * .12).toFixed(2)}s"><span>${k.ky}</span>${k.ten ? `<b>${esc(k.ten)}</b>` : ''}</div>`; }).join('')}
+      <img class="ldBan" src="hinh/${p.friend}.webp" alt=""></div>
+    <div class="ldNut"><button class="btn go" id="ldChant">▶ Cả lớp chant mừng bạn</button><button class="btn" id="ldTiep">🏅 Nhận chứng nhận <kbd>Space</kbd></button></div>`;
+  document.body.appendChild(ov); confetti();
+  const het = () => { if (!ov.isConnected) return; window.Chant && Chant.close(); removeEventListener('keydown', phim, true); ov.remove(); xong(); };
+  const phim = e => { if (document.querySelector('.chOv')) return; if (e.key === ' ' || e.key === 'Enter' || e.key === 'PageDown') { e.preventDefault(); e.stopImmediatePropagation(); het(); } };
+  addEventListener('keydown', phim, true);
+  const chant = () => { const list = (window.KHO_TU && window.CauMau) ? chantWords(p.unit) : []; if (!list.length || !window.Chant) return;
+    Chant.play(list, `Chant mừng bạn ${p.fname || ''}`, w => (CauMau.of(w, p.unit) || {}).a || (w.charAt(0).toUpperCase() + w.slice(1) + '!'), { max: 6, rounds: 1 }); };
+  ov.querySelector('#ldChant').onclick = chant; ov.querySelector('#ldTiep').onclick = het;
+  setTimeout(chant, 1200 + n * 120); // các bé vào vòng xong thì tự chant
 }
 function finale() {
   if (busy) return; busy = true; if (tour) stopTour();
@@ -750,11 +781,11 @@ const GAMES = {
 };
 let pendingWalk = false, pendingFinale = false, pendingKet = false;
 // bài chant theo unit: lấy các từ có hình của cả unit đang học
-function chantWords() {
-  const u = unitOf(cur), base = new URL('../tro_choi/goi_do_choi/', location.href), seen = new Set(), list = [];
+function chantWords(uu) {
+  const u = uu || unitOf(cur), base = new URL('../tro_choi/goi_do_choi/', location.href), seen = new Set(), list = [];
   const add = w => { w = w.toLowerCase(); const K = KHO_TU.find(W => [w, w.replace(/s$/, ''), w.split(' ')[0]].includes(W.w.toLowerCase())); if (K && !seen.has(K.w)) { seen.add(K.w); list.push({ w: K.w, img: /^data:/.test(K.img) ? K.img : new URL(K.img, base).href }); } };
   PPCT.forEach((r, j) => { if (r.unit === u) wordsOf(j).forEach(add); });
-  if (list.length < 2) gameWords(cur).forEach(add);
+  if (list.length < 2 && !uu) gameWords(cur).forEach(add);
   return list;
 }
 const CH = n => new URL('../tro_choi/chung/hinh/' + n + '.webp', location.href).href;
@@ -799,6 +830,11 @@ function chieu(phan) { // bài chiếu của tiết (tro_choi/tiet_hoc): thẻ t
     ban: `../../${dao}/` + m.getAttribute('src'), x: (p.cx / W0).toFixed(3), y: (p.cy / H0).toFixed(3) });
   if (p.friend) { q.set('ban_than', `../../${dao}/hinh/${p.friend}.webp`); q.set('ten_ban', p.fname || ''); }
   if (phan) q.set('phan', phan);
+  { const iu = PPCT.map((x, k) => x.unit === r.unit ? k : -1).filter(k => k >= 0), BO = /review|assessment|consolidation/i, units = [...new Set(PPCT.map(x => x.unit))].filter(u => !BO.test(u) && PPCT.filter(x => x.unit === u).length >= 3), ui = units.indexOf(r.unit); // đợt C mục 8: ngày bất ngờ ở tiết giữa unit
+    if (ui >= 0 && cur === iu[Math.floor(iu.length / 2)]) {
+      let kd = ['thi_tham', 'ban_cu', 'dem'][ui % 3]; const cu = FRIENDS.filter(f => f.at < p.at).pop();
+      if (kd === 'ban_cu' && !cu) kd = 'dem'; q.set('bat_ngo', kd);
+      if (kd === 'ban_cu') { q.set('bn_ban', `../../${dao}/hinh/${cu.friend}.webp`); q.set('bn_ten', cu.fname || ''); } } }
   if (cur > 0) { const pt = placeOf(cur - 1); q.set('tr_tu', gameWords(cur - 1).join(',')); q.set('tr_noi', pt.name); if (pt.friend) { q.set('tr_ban', `../../${dao}/hinh/${pt.friend}.webp`); q.set('tr_ten', pt.fname || ''); } } // Pip nhớ lại – Hôm trước…
   if (cur < 69) { const ps = placeOf(cur + 1); if (ps.friend) q.set('sau_ban', `../../${dao}/hinh/${ps.friend}.webp`); } // cái móc: bóng mờ bạn thú tiết sau
   if (gn && LOCAL) { q.set('ten_tro', GNAME[gn] || 'Thử thách trên đảo'); q.set('tro', `../${gn}/index.html?tu_dao=1&dao=${dao}&ke=${encodeURIComponent(storyOf(cur))}&tiet=${cur + 1}&unit=${encodeURIComponent(unitOf(cur))}&tu=${encodeURIComponent(gameWords(cur).join(','))}&cau=${encodeURIComponent(r.cau || '')}`); }
