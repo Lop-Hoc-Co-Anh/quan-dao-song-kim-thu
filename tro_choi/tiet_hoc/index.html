@@ -32,7 +32,7 @@
 #nav button{border:0;border-radius:50%;width:54px;height:54px;font-size:28px;background:#fff;cursor:pointer}
 #in{display:none}
 [hidden]{display:none!important}
-.nho .the img{max-width:97%;margin-top:2%} .nho .the{border-width:8px}
+.nho .the img{max-width:98%;margin-top:1.5%;width:auto;height:100%} .nho .the{border-width:8px}
 .denPin{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(circle 290px at var(--x,960px) var(--y,560px),rgba(4,8,26,0) 0,rgba(4,8,26,0) 62%,rgba(4,8,26,.95) 100%)}
 .denNut{position:absolute;right:24px;bottom:24px;z-index:7;border:0;border-radius:16px;background:#FFE58A;font:700 26px Arial;padding:10px 18px;cursor:pointer}
 .chon{border:0;border-radius:40px;background:#fff;width:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;box-shadow:0 14px 0 rgba(0,0,0,.14);font-family:inherit;transition:transform .4s,opacity .4s}
@@ -109,11 +109,11 @@
   const BYE = [{ t: 'Goodbye, goodbye!', img: CH('pip_bay') }, { t: 'See you next time!', img: CH('co_anh_vay_tay') }, { t: 'Bye-bye, Pip! Bye-bye, Ben! Bye-bye, Mia!', img: CH('ben_reo'), wait: 900 }, { t: 'Goodbye, everyone!', img: CH('mia_reo') }];
 
   const deco = `<div class="cloud" style="left:90px;top:70px;width:260px;height:90px"></div><div class="cloud" style="left:1560px;top:110px;width:300px;height:100px"></div>`;
-  const the = (x, h, extra = '') => `<div class="the" data-noi="${esc(x.w)}" style="height:${h}px;width:${Math.round(h * .9)}px;${extra}"><img src="${esc(x.img)}" alt=""><b style="font-size:${Math.round(h * .13)}px;padding:${Math.round(h * .015)}px 0">${esc(x.w)}</b></div>`;
-  const hang = (h, an) => `<div style="position:absolute;left:${NHO && W.length > 4 && W.length <= 6 ? 360 : 80}px;right:${NHO && W.length > 4 && W.length <= 6 ? 360 : 80}px;top:${NHO ? 175 : 230}px;bottom:${NHO ? 80 : 110}px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:34px">${W.map((x, i) => i === an ? `<div class="hole" style="height:${h}px;width:${Math.round(h * .9)}px;font-size:${h * .6}px">?</div>` : the(x, h)).join('')}</div>`;
-  const NHO = DAO !== 'dao_3d'; // Lớp Mầm (Đảo Hạt Mầm), Lớp Chồi (Đảo Cầu Vồng): hình to, mỗi lúc một hình
-  if (NHO) document.documentElement.classList.add('nho');
-  const hH = NHO ? (W.length <= 2 ? 640 : W.length <= 3 ? 560 : W.length <= 4 ? 450 : 390) : W.length <= 3 ? 470 : W.length <= 4 ? 400 : W.length <= 6 ? 340 : 290;
+  const the = (x, h, extra = '', ty = .9) => `<div class="the" data-noi="${esc(x.w)}" style="height:${h}px;width:${Math.round(h * ty)}px;${extra}"><img src="${esc(x.img)}" alt=""><b style="font-size:${Math.round(h * .115)}px;padding:${Math.round(h * .01)}px 0">${esc(x.w)}</b></div>`;
+  const hang = (h, an) => `<div style="position:absolute;left:${W.length > 6 ? 140 : W.length > 4 ? 320 : 60}px;right:${W.length > 6 ? 140 : W.length > 4 ? 320 : 60}px;top:160px;bottom:${W.length > 4 ? 95 : 75}px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:34px">${W.map((x, i) => i === an ? `<div class="hole" style="height:${h}px;width:${Math.round(h * (W.length > 4 ? 1 : .8))}px;font-size:${h * .6}px">?</div>` : the(x, h, '', W.length > 4 ? 1 : .8)).join('')}</div>`;
+  const NHO = DAO !== 'dao_3d', TO = true; // TO: thẻ to cho mọi lớp, bé ngồi xa vẫn thấy rõ (cô Anh 29-11-2026) // Lớp Mầm (Đảo Hạt Mầm), Lớp Chồi (Đảo Cầu Vồng): hình to, mỗi lúc một hình
+  document.documentElement.classList.add('nho');
+  const hH = TO ? (W.length <= 2 ? 720 : W.length <= 3 ? 640 : W.length <= 4 ? 530 : 380) : W.length <= 3 ? 470 : W.length <= 4 ? 400 : W.length <= 6 ? 340 : 290;
   const T = []; let SEC = 'chao'; // mỗi trang thuộc một bước của tiết, để hiện dải lịch tiết bằng hình
   const add = f => { f.sec = SEC; T.push(f); };
   // Thứ tự theo góp ý hội đồng quy trình 27-11-2026: Hello → Hôm trước… → Bạn giúp Pip → (khởi động) → bí mật → Pip giao thử thách → học từ → trò cả lớp → chant
@@ -201,14 +201,14 @@
   if (co('hoc')) {
   // 6. mỗi từ một trang thẻ to (lật bí mật từng thẻ)
   W.forEach((x, i) => add(() => { const [q, a] = qa(x.w);
-    return `${deco}${NHO ? the(x, 1000, 'position:absolute;left:30px;top:40px') : the(x, 900, 'position:absolute;left:60px;top:90px')}
-    <div class="bub" style="position:absolute;left:${NHO ? 990 : 1000}px;right:50px;top:250px;font-size:${q.length > 16 ? 50 : 62}px;text-align:center;color:#1F5F8B">${esc(q)}</div>
-    <div class="bub" style="position:absolute;left:${NHO ? 990 : 1000}px;right:50px;top:440px;font-size:${a.length > 18 ? 50 : 62}px;text-align:center;color:#C2410C;background:#FFF4D8">${esc(a)}</div>
+    return `${deco}${the(x, 1000, 'position:absolute;left:30px;top:40px')}
+    <div class="bub" style="position:absolute;left:990px;right:50px;top:250px;font-size:${q.length > 16 ? 50 : 62}px;text-align:center;color:#1F5F8B">${esc(q)}</div>
+    <div class="bub" style="position:absolute;left:990px;right:50px;top:440px;font-size:${a.length > 18 ? 50 : 62}px;text-align:center;color:#C2410C;background:#FFF4D8">${esc(a)}</div>
     <img src="${CH('pip_noi')}" style="position:absolute;left:1480px;top:640px;height:320px">
     ${window.DongTac && DongTac.of(x.w) ? `<div class="bub" style="position:absolute;left:1000px;right:470px;top:860px;font-size:36px;color:#2D5016;background:#EAF7D9;padding:14px 26px">${esc(DongTac.of(x.w))}</div>` : ''}
     <button class="play" data-cham="${esc(x.w)}" style="left:1240px;top:690px;transform:none;font-size:44px;padding:16px 36px;background:#3E8E2F;box-shadow:0 10px 0 #24611A">🐢 Đọc chậm</button>
     <div style="position:absolute;right:40px;top:40px;display:flex;gap:6px;background:rgba(255,255,255,.75);padding:8px 16px;border-radius:40px">${W.map((y, j) => `<img src="${TK[0]}" style="height:60px;${j > i ? 'opacity:.22;filter:grayscale(1)' : ''}">`).join('')}</div>
-    <div class="note" style="right:auto;font-size:24px;${NHO ? 'left:990px;right:40px' : ''}">Bấm vào thẻ để nghe đọc mẫu, nút 🐢 để nghe thật chậm. Cả lớp đọc 3 lần, rồi tổ – nhóm – cá nhân.</div>`; }));
+    <div class="note" style="right:auto;font-size:24px;left:990px;right:40px">Bấm vào thẻ để nghe đọc mẫu, nút 🐢 để nghe thật chậm. Cả lớp đọc 3 lần, rồi tổ – nhóm – cá nhân.</div>`; }));
   // 6b. Pip cố tình nói sai một lần (đợt B mục 7): cả lớp sửa "No! …!", Pip cảm ơn
   if (W.length >= 2) { const iD = Math.random() * W.length | 0, iS = (iD + 1 + (Math.random() * (W.length - 1) | 0)) % W.length, D0 = W[iD], S0 = W[iS], hoa = w => w.charAt(0).toUpperCase() + w.slice(1);
     add(() => `${deco}<div class="t" style="font-size:90px">Oops! Pip nhầm rồi?</div>
